@@ -54,6 +54,18 @@ case "$2" in
         zip_0248_invalid
         zip_0316
         zip_0320)
+
+    jobs="${VECTOR_JOBS-1}"
+    if [[ ! "$jobs" =~ ^[1-9][0-9]*$ ]]; then
+        echo "VECTOR_JOBS must be a positive integer" >&2
+        exit 1
+    fi
+    # Each invocation owns one generator's output files. xargs propagates
+    # a worker failure and works with the Bash shipped on macOS.
+    if [[ "$jobs" != 1 ]]; then
+        printf '%s\0' "${tv_scripts[@]}" | xargs -0 -n 1 -P "$jobs" bash "$0" "$1"
+        exit
+    fi
     ;;
   *)
     tv_scripts=($2)

@@ -33,6 +33,8 @@ jobs:
           uv run python -O -m unittest discover -s tests
 
       - name: Regenerate test vectors
+        env:
+          VECTOR_JOBS: 4
         run: ./regenerate.sh all all
 
       - name: Verify there are no changes
