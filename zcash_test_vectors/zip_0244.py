@@ -20,19 +20,15 @@ from .zip_0143 import (
 )
 
 
-def main():
-    args = render_args()
-
+def cases():
+    """Keep the transaction and input selection identical for both ZIP 244 corpora."""
     rng = Random(0xabad533d)
     rand = randbytes(rng)
 
     consensusBranchId = 0xc2d6d0b4 # NU5
 
-    test_vectors = []
     for _ in range(10):
         tx = TransactionV5(rand, consensusBranchId)
-        txid = txid_digest(tx)
-        auth = auth_digest(tx)
 
         # Generate amounts and scriptCodes for each non-dummy transparent input.
         if tx.is_coinbase():
@@ -43,10 +39,17 @@ def main():
 
         [sighash_shielded, other_sighashes, txin] = generate_sighashes_and_txin(tx, t_inputs, rand)
 
+        yield tx, t_inputs, txin, sighash_shielded, other_sighashes
+
+
+def main():
+    args = render_args()
+    test_vectors = []
+    for tx, t_inputs, txin, sighash_shielded, other_sighashes in cases():
         test_vectors.append({
             'tx': bytes(tx),
-            'txid': txid,
-            'auth_digest': auth,
+            'txid': txid_digest(tx),
+            'auth_digest': auth_digest(tx),
             'amounts': [x.amount for x in t_inputs],
             'script_pubkeys': [x.scriptPubKey.raw() for x in t_inputs],
             'transparent_input': None if txin is None else txin.nIn,

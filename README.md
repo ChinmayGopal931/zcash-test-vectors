@@ -2,6 +2,14 @@
 
 Code to generate test vectors for various parts of Zcash.
 
+`zip_0244_intermediate` gives the intermediate hashes for each transaction
+in `zip_0244`. Match the two by `txid`. Each `name` is a section label from
+[ZIP 244](https://zips.z.cash/zip-0244). For example, `T.3a.i` is the compact
+Sapling spends digest. Signature nodes use a prefix such as `shielded.S.2`
+or `0x83.S.2f` for the output digest under SINGLE with ANYONECANPAY.
+Only children used by the corresponding parent are included. S.1, S.3
+and S.4 reuse T.1, T.3 and T.4. S.2a is a byte and has no hash.
+
 ZIP 248 digest fixtures and their pinned specification revision are
 documented in [zip_0248.md](zip_0248.md). The preserved Zakura reference and its
 explicit draft adaptation are documented in [zip_0248_zakura.md](zip_0248_zakura.md).
