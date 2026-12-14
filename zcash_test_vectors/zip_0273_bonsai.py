@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """ZIP 273 single-key spends with a ZIP 274 Bonsai signature.
 
-The Rust reference signed one synthetic v7 input. Recompute its ZIP 248
-digest and check each answer with the independent Python verifier. See
-zip_0273_bonsai.md for the transaction and how to reproduce the signature.
+The Rust reference signed one synthetic v7 input, and the keys of two ZIP 274
+test vectors signed an arbitrary digest. Recompute the input's ZIP 248 digest
+and check each answer with the independent Python verifier. See
+zip_0273_bonsai.md for the transaction and how to reproduce the signatures.
 """
 
 from pathlib import Path
@@ -19,7 +20,18 @@ CONTEXT = b"ZcashT"
 # ZIP 274's mode, K and S for each reference key. These are public test values.
 KEYS = {
     "regular": (0, bytes([1]) * 40, bytes([3]) * 20),
+    "fixture-key-message-130": (
+        0,
+        bytes.fromhex(
+            "c5d8ff92b1546b0e2dc0e7fa99bc53761528cfe2c6dbfc91b257680d2ec3e4f99abf5075162bcce1"
+        ),
+        bytes.fromhex("c7dafd90b356690c2fc2e5f89bbe5174172acde0"),
+    ),
+    "custody-high-position": (1, bytes(range(40)), bytes(range(40, 60))),
 }
+# The ZIP 274 test vectors whose keys sign the arbitrary digest 00 01 … 1f.
+ZIP_0274_KEYS = ("fixture-key-message-130", "custody-high-position")
+ZIP_0274_DIGEST = bytes(range(32))
 
 
 def reference(name):
@@ -115,6 +127,15 @@ def corpus():
         result.append(row(name, "regular", body, expected_commitment, public_key, sig,
                           tx if name == "valid" else b"", message, context,
                           signature_valid, valid))
+
+    for name in ZIP_0274_KEYS:
+        public_key, signature = reference(name)
+        body = single_key_body(public_key)
+        commitment = script_commitment(body)
+        if not verify(public_key, ZIP_0274_DIGEST, signature, CONTEXT):
+            raise ValueError(f"{name}: the Bonsai signature does not verify")
+        result.append(row(name, name, body, commitment, public_key, signature, b"",
+                          ZIP_0274_DIGEST, CONTEXT, True, True))
     return result
 
 
